@@ -267,7 +267,12 @@ input.f,select.f,textarea.f,.num,.sm,.row2 input,.today .nums input[type=date]{b
 .bxn{opacity:0;pointer-events:none;width:100%;display:grid;gap:8px}.bxw.done .bxn{animation:fadein .5s 1.5s forwards;pointer-events:auto}@keyframes fadein{to{opacity:1}}
 .bxr{font-size:19px;color:#3b2230;letter-spacing:-.01em}
 .coll{display:flex;gap:5px;justify-content:center;flex-wrap:nowrap}.coll span{flex:0 1 36px;min-width:0;height:44px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}.coll img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) opacity(.35)}.coll .got img{filter:none}.coll .got{box-shadow:0 0 0 2px var(--acc)}.coll .sec:not(.got) img{filter:brightness(0) opacity(.25)}
-.grp .li.rw{flex-wrap:wrap;overflow:hidden}.grp .li.rw>span:first-child{flex:1 1 100%;min-width:0}.grp .li.rw .acts{flex:1 1 100%;flex-wrap:wrap;margin:0}.got.ret{color:#c0392b}.got.ret.sure{background:#c0392b;color:#fff}
+.grp .li.rw{flex-wrap:wrap;overflow:hidden}.grp .li.rw>span:first-child{flex:1 1 100%;min-width:0}.grp .li.rw .acts{flex:1 1 100%;flex-wrap:wrap;margin:0}.thm{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--acc2);color:var(--acc);display:grid;place-items:center;padding:0;cursor:pointer;order:3;position:relative;overflow:hidden}
+.thm svg{grid-area:1/1;width:19px;height:19px;fill:currentColor;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.thm .sun{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.thm .sun circle{fill:currentColor;stroke:none}
+.thm .sun{transform:rotate(-90deg) scale(.4);opacity:0}.thm.on .moon{transform:rotate(90deg) scale(.4);opacity:0}.thm.on .sun{transform:none;opacity:1}
+.thx,.thx *{transition:background-color .4s,color .4s,border-color .4s!important}
+.got.ret{color:#c0392b}.got.ret.sure{background:#c0392b;color:#fff}
 .ov .hv,.ov .act{display:flex;flex-direction:column}.ov .hv>*,.ov .act>*{flex:none}
 .sg .si .im{aspect-ratio:4/3}.sg .si.lock .im{opacity:1}.sg.one .si .im{aspect-ratio:1}
 .sc{margin:0 -16px;position:relative}.scr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
@@ -403,7 +408,7 @@ input.f,select.f,textarea.f,.num,.sm,.row2 input,.today .nums input[type=date]{b
   </nav>
   <div class="kp" id="kp"></div>
   <button class="coin" id="coin" data-v="store" aria-label="Coins — open store"><i class="cn"></i><b id="cb">0</b></button>
-  <div class="skin" id="skin" role="group" aria-label="Theme"><button data-sk="pink"><i class="dot"></i><span class="lb">Pink</span></button><button data-sk="rainbow"><i class="dot"></i><span class="lb">Rainbow &amp; Glitter</span></button></div>
+  <div class="skin" id="skin" role="group" aria-label="Theme"><button data-sk="pink"><i class="dot"></i><span class="lb">Pink</span></button><button data-sk="rainbow"><i class="dot"></i><span class="lb">Rainbow &amp; Glitter</span></button></div><button class="thm" id="thm" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" class="moon" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg viewBox="0 0 24 24" class="sun" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
 </div>
 
 <section class="view shelfv on" id="v-shelf">
@@ -1003,6 +1008,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)
 function shrink(file,max,cb,png){const img=new Image(),r=new FileReader();r.onload=()=>{img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s|0;c.height=img.height*s|0;c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL(png?'image/png':'image/jpeg',.85))};img.src=r.result};r.readAsDataURL(file)}
 const skin=()=>{const k=S.sk||'pink';document.documentElement.dataset.skin=k;document.querySelector('meta[name=theme-color]').content=k==='rainbow'?'#f5efff':'#ffe5ef';$('#skin').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sk===k))};
 $('#skin').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;S.sk=b.dataset.sk;save();skin()});skin();
+const mq=matchMedia('(prefers-color-scheme: dark)');const isDark=()=>S.th?S.th==='dark':mq.matches;
+const theme=()=>{const d=isDark();if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;const t=$('#thm');t.classList.toggle('on',d);t.setAttribute('aria-label',d?'Light mode':'Dark mode');t.setAttribute('aria-pressed',d);requestAnimationFrame(()=>{document.querySelector('meta[name=theme-color]').content=d?getComputedStyle(document.body).backgroundColor:((S.sk||'pink')==='rainbow'?'#f5efff':'#ffe5ef')})};
+$('#thm').addEventListener('click',()=>{const r=document.documentElement;r.classList.add('thx');S.th=isDark()?'light':'dark';save();theme();setTimeout(()=>r.classList.remove('thx'),450)});
+try{mq.addEventListener('change',()=>{if(!S.th)theme()})}catch(_){}theme();
 drawScene();refresh();
 }
 </script>
