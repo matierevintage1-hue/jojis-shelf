@@ -243,6 +243,7 @@ input.f,select.f,textarea.f,.num,.sm,.row2 input,.today .nums input[type=date]{b
 .li small{display:block;color:var(--mute);font-size:12px}
 .li .chev{color:var(--mute);font-size:20px;line-height:1}
 .foot{margin:6px 4px 0;font-size:12px}
+.cn.cn{border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.35' r='.75'%3E%3Cstop offset='0' stop-color='%23fff6c2'/%3E%3Cstop offset='.5' stop-color='%23f7c948'/%3E%3Cstop offset='1' stop-color='%23d4911a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M7 19 9 3l10 8zM33 19 31 3l-10 8z' fill='%23e0a42a'/%3E%3Cpath d='M10.5 13 11.5 7l4 4zM29.5 13l-1-6-4 4z' fill='%23f7a8c0'/%3E%3Ccircle cx='20' cy='23' r='15' fill='url(%23g)' stroke='%23c58a17' stroke-width='1.2'/%3E%3Cellipse cx='14.5' cy='22' rx='1.8' ry='2.4' fill='%235a3b14'/%3E%3Cellipse cx='25.5' cy='22' rx='1.8' ry='2.4' fill='%235a3b14'/%3E%3Cpath d='M18.3 26.2h3.4L20 28z' fill='%23e87f9e'/%3E%3Cpath d='M20 28q-1.6 2-3.4.8M20 28q1.6 2 3.4.8' fill='none' stroke='%238a5a1a' stroke-width='.9' stroke-linecap='round'/%3E%3Cpath d='M6 25h6M6.5 28.5l5.5-1.5M34 25h-6M33.5 28.5 28 27' stroke='%238a5a1a' stroke-width='.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .gcard{background:var(--card);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}.gbig{font:700 42px/1 var(--sf);letter-spacing:-.03em;color:var(--acc);display:block;margin-bottom:2px}
 .gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:0 4px;padding:22px 12px 14px;border-radius:22px;background:linear-gradient(180deg,light-dark(#fff3f7,#2b1b24),light-dark(#fde4ed,#33212b));min-height:180px;align-items:end;margin-bottom:10px}
 .fl{position:relative;height:106px;border:0;background:none;padding:0 0 10px;display:block;cursor:pointer}
@@ -485,7 +486,7 @@ const LB=[];{const nz=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
  SEED.forEach(x=>{if(x.type==='book'&&x.t&&!x.lib){const p=SEED.find(y=>y.lib&&nz(y.t)===nz(x.t)&&y.a===x.a);if(p)x.dup=p.id}})}
 /* ---------- state ---------- */
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-S=Object.assign({u:{},extra:[],wish:[],log:{},mins:{},goal:24,coins:[],hc:{},bought:[],hide:{},goals:{}},S||{});
+S=Object.assign({u:{},extra:[],wish:[],log:{},mins:{},goal:24,coins:[],hc:{},bought:[],hide:{},goals:{},simg:{}},S||{});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Storage is full — try a smaller photo')}};
 const DEF={pages:0,read:0,status:'tbr',rating:0,notes:'',cover:'',photo:'',start:'',end:'',q:[],mins:0,date:'',lg:[]};
 const all=()=>SEED.concat(LB,S.extra);
@@ -578,7 +579,6 @@ const iState=it=>it.once&&owned(it.id)?'own':it.req&&!owned(it.req)?'lock':'ok';
  STORE.forEach(it=>{const m=META[it.id];if(m){it.t=m[0];it.q=m[1]}const k=K[it.id]||(it.c==='sf'?'paw':'box'),[a,b,c]=COL[it.id.slice(0,2)]||COL[it.c];
   it.img=enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><g transform="translate(30 29) scale(1.666)" fill="none" stroke="${c}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="${P[k]}"/></g>${/×/.test(it.t)?`<text x="80" y="88" font-size="12" font-weight="600" fill="${c}" font-family="Helvetica,Arial,sans-serif" text-anchor="middle">×3</text>`:''}</svg>`)})}
 /* real photos from Joji's own shelf */
-{const PH={'sa-1':'store/sonny-1.jpg','sa-3':'store/sonny-3.jpg','sm-1':'store/smiski.jpg','sm-3':'store/smiski.jpg','sf-rabbit':'store/rabbit.jpg','sf-bear':'store/bear.jpg','sf-cat':'store/cat.jpg','sf-baby':'store/baby.jpg'};STORE.forEach(it=>{if(PH[it.id])it.img=PH[it.id]})}
 /* ---------- the house: front swings open to show the rooms ---------- */
 const ROOMS=[['f-bed','Bedroom','#f6e9ef'],['f-nursery','Nursery','#eaf2fa'],['f-bath','Bathroom','#e6f3f0'],['f-living','Living room','#f7efe4'],['f-kitchen','Kitchen','#fbf1e1'],['f-dining','Dining room','#f2ece6']];
 const rxy=i=>[66+(i%2)*237,186+(i/2|0)*139];
@@ -855,7 +855,7 @@ function checkBloom(){const n=garden().fl.length;if(S.gn==null){S.gn=n;save();re
 function refresh(){syncCoins();checkBloom();drawGarden();const bs=books();drawNew();drawFigs();drawCase();drawTbr();vt();drawSide();drawList();drawQuotes();drawWish();drawStats();drawStore();
  $('#kp').innerHTML=`<span><b>${bs.length}</b>books</span><span><b>${bs.filter(x=>x.status==='done').length}</b>read</span><span><b>${streak()}</b>day streak</span>`;$('#cb').textContent=bal().toLocaleString('en')}
 /* ---------- store ---------- */
-const spic=it=>it.img?`<img src="${esc(it.img)}" alt="">`:`<span class="em">${esc(it.e||'🎁')}</span>`;
+const spic=it=>{const u=S.simg[it.id]||it.img;return u?`<img src="${esc(u)}" alt="">`:`<span class="em">${esc(it.e||'🎁')}</span>`};
 function drawStore(){const b=bal(),earned=S.coins.filter(c=>c.n>0).reduce((a,c)=>a+c.n,0);
  const nx=books().filter(x=>x.status==='reading'&&x.pages&&halves(x)<2).map(x=>({x,left:(halves(x)<1?Math.ceil(x.pages/2):x.pages)-x.read})).sort((a,b)=>a.left-b.left)[0];
  $('#st').innerHTML=`<div class="wallet"><div class="w1"><span>Joji’s Coins</span><i class="cn"></i></div><b class="wb">${b.toLocaleString('en')}</b>
@@ -869,7 +869,8 @@ $('#st').addEventListener('click',e=>{const it=e.target.closest('[data-item]');i
 let it0=null,rc0=null;
 function openItem(id,r){const it=STORE.find(s=>s.id===id);if(!it)return;it0=it;rc0=r||null;const b=bal();
  $('#shop').innerHTML=`<div class="grab"></div><div class="sim">${spic(it)}</div><b class="stt" dir="auto">${esc(it.t)}</b>${it.d?`<p class="muted" style="margin:0;text-align:center" dir="auto">${esc(it.d)}</p>`:''}
- ${it.q?`<a class="lnk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it.q)}" target="_blank" rel="noopener">See real photos ↗</a>`:''}${it.id==='house'&&!r?`<button class="ghost wide" data-a="inside" style="background:var(--acc2)">Look inside ✨</button>`:''}
+ <label class="ghost wide" style="display:grid;place-items:center;cursor:pointer;background:var(--acc2);color:var(--acc);font-weight:600">${S.simg[it.id]?'Change picture':'📷 Add a picture'}<input type="file" accept="image/*" data-simg="${esc(it.id)}" hidden></label>
+ ${it.q?`<a class="lnk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it.q)}" target="_blank" rel="noopener">Find pictures on Google ↗</a>`:''}${it.id==='house'&&!r?`<button class="ghost wide" data-a="inside" style="background:var(--acc2)">Look inside ✨</button>`:''}
  ${r?`<div class="rcpt"><b>It’s yours! 🎉</b><span class="muted">Show this code to claim your reward</span><code>${esc(r.code)}</code></div>${it.c==='sf'||it.c==='blind'?`<button class="btn wide" data-a="shelf">Add to my shelf</button>`:`<button class="btn wide" data-a="inside">See it in your house ✨</button>`}<button class="ghost wide" data-a="share">Share</button><button class="ghost wide" data-a="close">Done</button>`
  :iState(it)==='own'?`<div class="rcpt"><b>You already have this ✓</b></div><button class="ghost wide" data-a="close">Close</button>`
  :iState(it)==='lock'?`<div class="rcpt"><b>🔒 Furniture for the house</b><span class="muted">Get the big Sylvanian house first, then this unlocks</span></div><button class="btn wide" data-item2="house">See the house</button><button class="ghost wide" data-a="close">Close</button>`
@@ -881,6 +882,7 @@ $('#shop').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.da
  if(a==='share'&&rc0)shareR(rc0);
  if(a==='shelf'&&rc0)toShelf(S.bought.indexOf(rc0));
  if(a==='inside')openHouse()});
+$('#shop').addEventListener('change',e=>{const id=e.target.dataset.simg,f0=e.target.files&&e.target.files[0];if(id&&f0)shrink(f0,700,u=>{S.simg[id]=u;save();drawStore();openItem(id,rc0);toast('Picture added ✓')})});
 $('#hv').addEventListener('click',e=>{const h=e.target.closest('[data-h]')?.dataset.h,rm=e.target.closest('[data-room]'),st=$('#hst'),hin=$('#hin');
  if(h==='x')return close();
  if(h==='door'){const o=st.classList.toggle('open');$('#hdoor').textContent=o?'Close the front':'Open the front';hin.classList.remove('zm');return}
