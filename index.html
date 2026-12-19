@@ -1013,8 +1013,8 @@ const theme=()=>{const d=isDark();if(S.th)document.documentElement.dataset.theme
 $('#thm').addEventListener('click',()=>{const r=document.documentElement;r.classList.add('thx');S.th=isDark()?'light':'dark';save();theme();setTimeout(()=>r.classList.remove('thx'),450)});
 try{mq.addEventListener('change',()=>{if(!S.th)theme()})}catch(_){}theme();
 /* auto-update: when a new version is published, the app reloads itself — no need to close and reopen */
-const VER='1797650949';let upd=0;
-const chkUpd=()=>{if(upd||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;upd=1;
+const VER='1797650978';let upd=0;
+const chkUpd=()=>{if(upd||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;let k;try{k=sessionStorage.getItem('upd-try')}catch(_){}if(k===j.v)return;try{sessionStorage.setItem('upd-try',j.v)}catch(_){}upd=1;
  const busy=document.querySelector('.ov.on');const go=()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href)};
  if(!busy)go();else{toast('Updating the app…');setTimeout(go,1500)}}).catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});setInterval(chkUpd,180000);setTimeout(chkUpd,1500);
