@@ -1050,9 +1050,9 @@ $('#acc').addEventListener('click',async e=>{const a=e.target.closest('[data-ac]
  try{await loadSB();sb=supabase.createClient(SB_URL,SB_KEY);const{data}=await sb.auth.getSession();me=data.session?.user||null;if(me){accSt('Syncing…');await pull()}}catch(_){accSt('Offline')}})();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&Date.now()-lastPull>20000)pull()});
 /* auto-update: when a new version is published, the app reloads itself — no need to close and reopen */
-const VER='1797652990';let upd=0;
-const chkUpd=()=>{if(upd||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;let k;try{k=sessionStorage.getItem('upd-try')}catch(_){}if(k===j.v)return;try{sessionStorage.setItem('upd-try',j.v)}catch(_){}upd=1;
- const busy=document.querySelector('.ov.on');const go=()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href)};
+const VER='1797653081';let upd=0;
+const chkUpd=()=>{if(upd||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;let k;try{k=JSON.parse(sessionStorage.getItem('upd-try')||'null')}catch(_){}if(k&&k.v===j.v&&Date.now()-k.t<60000)return;try{sessionStorage.setItem('upd-try',JSON.stringify({v:j.v,t:Date.now()}))}catch(_){}upd=1;
+ const busy=document.querySelector('.ov.on');const go=()=>{const u=new URL(location.href);u.searchParams.set('v',j.v+'-'+(Date.now()%1e5));location.replace(u.href)};
  if(!busy)go();else{toast('Updating the app…');setTimeout(go,1500)}}).catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});setInterval(chkUpd,180000);setTimeout(chkUpd,1500);
 drawScene();refresh();
