@@ -272,6 +272,7 @@ input.f,select.f,textarea.f,.num,.sm,.row2 input,.today .nums input[type=date]{b
 .thm .sun{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.thm .sun circle{fill:currentColor;stroke:none}
 .thm .sun{transform:rotate(-90deg) scale(.4);opacity:0}.thm.on .moon{transform:rotate(90deg) scale(.4);opacity:0}.thm.on .sun{transform:none;opacity:1}
 .thx,.thx *{transition:background-color .4s,color .4s,border-color .4s!important}
+.fi{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);text-align:end;outline:none;padding:4px 0}.accm{margin:10px 4px;color:var(--acc);font-size:14px}
 .got.ret{color:#c0392b}.got.ret.sure{background:#c0392b;color:#fff}
 .ov .hv,.ov .act{display:flex;flex-direction:column}.ov .hv>*,.ov .act>*{flex:none}
 .sg .si .im{aspect-ratio:4/3}.sg .si.lock .im{opacity:1}.sg.one .si .im{aspect-ratio:1}
@@ -452,7 +453,8 @@ input.f,select.f,textarea.f,.num,.sm,.row2 input,.today .nums input[type=date]{b
  <button class="li" data-v="quotes"><span>Quotes</span><span class="chev">›</span></button>
  <button class="li" data-v="tbr"><span>Want to Read</span><span class="chev">›</span></button>
  <button class="li" data-v="wish"><span>Wishlist</span><span class="chev">›</span></button>
- <button class="li" data-v="stats"><span>Stats</span><span class="chev">›</span></button></div></div></div>
+ <button class="li" data-v="stats"><span>Stats</span><span class="chev">›</span></button></div><div class="grp" style="margin-top:12px"><button class="li" id="accBtn" type="button"><span>☁️ Account &amp; sync</span><span class="muted" id="accSt" style="margin-inline-start:auto;font-size:13px">Not signed in</span><span class="chev">›</span></button></div></div></div>
+<div class="ov" id="ovA"><div class="act" id="acc" role="dialog" aria-modal="true" aria-label="Account"></div></div>
 <div class="ov" id="ovH"><div class="hv" id="hv" role="dialog" aria-modal="true" aria-label="The house"></div></div>
 <div class="ov" id="ovX"><div class="bxw" id="bx" role="dialog" aria-modal="true" aria-label="Open your blind box"></div></div>
 <div class="ov" id="ovS"><div class="act" id="shop" role="dialog" aria-modal="true"></div></div>
@@ -539,7 +541,7 @@ const LB=[];{const nz=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 /* ---------- state ---------- */
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=Object.assign({u:{},extra:[],wish:[],log:{},mins:{},goal:24,coins:[],hc:{},bought:[],hide:{},goals:{},simg:{}},S||{});
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Storage is full — try a smaller photo')}};
+let onSave=null;const save=()=>{S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Storage is full — try a smaller photo')}if(onSave)onSave()};
 const DEF={pages:0,read:0,status:'tbr',rating:0,notes:'',cover:'',photo:'',start:'',end:'',q:[],mins:0,date:'',lg:[]};
 const all=()=>SEED.concat(LB,S.extra);
 const get=id=>{const base=all().find(x=>x.id===id);return base&&Object.assign({},DEF,base,S.u[id]||{})};
@@ -1012,8 +1014,43 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const isDark=()=>S.th?S.th==
 const theme=()=>{const d=isDark();if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;const t=$('#thm');t.classList.toggle('on',d);t.setAttribute('aria-label',d?'Light mode':'Dark mode');t.setAttribute('aria-pressed',d);requestAnimationFrame(()=>{document.querySelector('meta[name=theme-color]').content=d?getComputedStyle(document.body).backgroundColor:((S.sk||'pink')==='rainbow'?'#f5efff':'#ffe5ef')})};
 $('#thm').addEventListener('click',()=>{const r=document.documentElement;r.classList.add('thx');S.th=isDark()?'light':'dark';save();theme();setTimeout(()=>r.classList.remove('thx'),450)});
 try{mq.addEventListener('change',()=>{if(!S.th)theme()})}catch(_){}theme();
+/* ---------- account & cloud sync (Supabase) ---------- */
+const SB_URL='https://xfimgwvseeipsmztghcx.supabase.co',SB_KEY='sb_publishable_Fs9onsvky47amaEP39ZVzA_2ROCHxUm';let sb=null,me=null,pushT=null,syncing=0,lastPull=0;
+const loadSB=()=>new Promise((ok,no)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+const accSt=t=>{const e=$('#accSt');if(e)e.textContent=t};
+function applyRemote(d){const th=S.th;S=Object.assign({u:{},extra:[],wish:[],log:{},mins:{},goal:24,coins:[],hc:{},bought:[],hide:{},goals:{},simg:{}},d);if(th&&!d.th)S.th=th;try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}try{skin();theme();drawScene();refresh()}catch(_){}}
+const mark=rt=>{S.owner=me.id;S.syncedAt=rt;try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}};
+async function pull(){if(!sb||!me||syncing)return;syncing=1;try{const{data,error}=await sb.from('shelves').select('data,updated_at').eq('user_id',me.id).maybeSingle();if(error)throw error;
+ const rt=data?new Date(data.updated_at).getTime():0,mine=S.owner===me.id,localChanged=mine&&(S.ts||0)>(S.syncedAt||0),remoteChanged=!mine||rt>(S.syncedAt||0);
+ if(!data){syncing=0;await push(true);syncing=1}
+ else if(remoteChanged&&(!localChanged||rt>=(S.ts||0))){applyRemote(Object.assign({},data.data,{ts:rt}));mark(rt);toast('Synced ✓')}
+ else if(localChanged){syncing=0;await push(true);syncing=1}
+ lastPull=Date.now();accSt('Synced ✓')}catch(e){accSt('Offline')}finally{syncing=0}}
+async function push(now){if(!sb||!me)return;clearTimeout(pushT);const go=async()=>{try{accSt('Saving…');const ts=S.ts||Date.now();const{error}=await sb.from('shelves').upsert({user_id:me.id,data:S,updated_at:new Date(ts).toISOString()});if(error)throw error;mark(ts);accSt('Synced ✓')}catch(e){accSt('Not saved — will retry');pushT=setTimeout(go,15000)}};if(now)return go();pushT=setTimeout(go,2500)}
+onSave=()=>{if(me)push()};
+function drawAcc(msg){const A=$('#acc');
+ A.innerHTML=me?`<div class="grab"></div><h3>Account</h3><div class="grp"><div class="li"><span>Signed in</span><span class="muted" style="margin-inline-start:auto" dir="ltr">${esc(me.email||'')}</span></div><div class="li"><span>Sync</span><span class="muted" style="margin-inline-start:auto" id="accSt2">${esc($('#accSt').textContent)}</span></div></div>
+  <p class="muted" style="margin:10px 4px">Everything — books, coins, flowers, store and shelf — is saved to your account and shows up on any phone you sign in on.</p>
+  <button class="btn wide" data-ac="sync">Sync now</button><button class="ghost wide" data-ac="out" style="margin-top:8px">Sign out</button>`
+ :`<div class="grab"></div><h3>Account</h3><p class="muted" style="margin:0 4px 12px">Sign in so your books, coins and flowers are saved and follow you to any phone.</p>
+  <form id="accF" class="grp" autocomplete="on"><label class="li"><span style="width:84px">Email</span><input class="fi" name="email" type="email" autocomplete="username" required dir="ltr" placeholder="you@email.com"></label><label class="li"><span style="width:84px">Password</span><input class="fi" name="pw" type="password" autocomplete="current-password" minlength="6" required dir="ltr" placeholder="6+ characters"></label></form>
+  ${msg?`<p class="accm" dir="auto">${esc(msg)}</p>`:''}
+  <button class="btn wide" data-ac="in">Sign in</button><button class="ghost wide" data-ac="up" style="margin-top:8px">Create my account</button>`}
+$('#accBtn').addEventListener('click',()=>{close();drawAcc();$('#ovA').classList.add('on')});
+$('#acc').addEventListener('click',async e=>{const a=e.target.closest('[data-ac]')?.dataset.ac;if(!a)return;
+ if(a==='sync'){await pull();drawAcc();return}
+ if(a==='out'){await sb.auth.signOut();me=null;delete S.owner;delete S.syncedAt;try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}accSt('Not signed in');drawAcc();toast('Signed out');return}
+ const f=$('#accF');if(!f.reportValidity())return;const email=f.email.value.trim(),password=f.pw.value;e.target.disabled=true;
+ try{await loadSB();if(!sb)sb=supabase.createClient(SB_URL,SB_KEY);
+  const r=a==='up'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(r.error)throw r.error;if(!r.data.session){drawAcc('Check your email to confirm, then sign in.');return}
+  me=r.data.user;await pull();drawAcc();toast(a==='up'?'Account created ✓':'Signed in ✓')}
+ catch(err){const m=String(err.message||err);drawAcc(/Invalid login/i.test(m)?'Wrong email or password.':/already registered/i.test(m)?'That email already has an account — tap Sign in.':m)}});
+(async()=>{if(!/^https:/.test(SB_URL))return;const hasTok=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k));if(!hasTok)return;
+ try{await loadSB();sb=supabase.createClient(SB_URL,SB_KEY);const{data}=await sb.auth.getSession();me=data.session?.user||null;if(me){accSt('Syncing…');await pull()}}catch(_){accSt('Offline')}})();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&Date.now()-lastPull>20000)pull()});
 /* auto-update: when a new version is published, the app reloads itself — no need to close and reopen */
-const VER='1797651116';let upd=0;
+const VER='1797652990';let upd=0;
 const chkUpd=()=>{if(upd||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;let k;try{k=sessionStorage.getItem('upd-try')}catch(_){}if(k===j.v)return;try{sessionStorage.setItem('upd-try',j.v)}catch(_){}upd=1;
  const busy=document.querySelector('.ov.on');const go=()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href)};
  if(!busy)go();else{toast('Updating the app…');setTimeout(go,1500)}}).catch(()=>{})};
