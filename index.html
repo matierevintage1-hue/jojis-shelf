@@ -748,7 +748,7 @@ function paintBook(first,from){const x=get(cur),C=2*Math.PI*40,p=pct(x);
   <div class="prog">${ring(p)}<div style="flex:1;display:grid;gap:6px">
    <div class="nums"><span>On page</span><input class="num" id="rd" type="number" min="0" value="${x.read}"><span>of</span><input class="num" id="tp" type="number" min="0" value="${x.pages||''}" placeholder="?"></div>
    <div class="nums"><button class="sm" data-a="m">−10</button><input type="range" id="sl" min="0" max="${x.pages||1}" value="${Math.min(x.read,x.pages||0)}" style="flex:1" ${x.pages?'':'disabled'}><button class="sm" data-a="p">+10</button></div>
-   <span class="muted">${!x.pages?'Add the page count to see your progress':x.read>=x.pages?'Finished ✓':`${x.pages-x.read} pages left${x.mins?` · ${Math.round(x.mins)} min read`:''}`}</span></div></div>
+   <span class="muted">${!x.pages?'Add the page count to see your progress':x.read>=x.pages?'Finished ✓':`${x.pages-x.read} pages left`}</span></div></div>
   ${earn}
   <div class="sh">Status</div>
   <div class="seg">${Object.entries(STL).map(([k,l])=>`<button data-s="${k}" aria-pressed="${x.status===k}">${l}</button>`).join('')}</div>
@@ -757,7 +757,6 @@ function paintBook(first,from){const x=get(cur),C=2*Math.PI*40,p=pct(x);
   <div class="today"><b style="font-size:14px">Today: ${(x.lg.find(e=>e.d===today())||{p:0}).p} pages</b>
    <div class="nums"><span>Add</span><input class="num" id="tdn" type="number" min="1" placeholder="#"><span>pages on</span><input type="date" id="tdd" value="${today()}" max="${today()}"><button class="btn" data-a="log" style="min-height:40px">Log</button></div>
    ${x.lg.length?`<div class="lgl">${x.lg.map((e,i)=>`<div><span>${esc(e.d)}</span><span>${e.p} pages <button data-dl="${i}" aria-label="Delete">×</button></span></div>`).join('')}</div>`:'<span class="muted">Each day you log shows up here — you can delete any mistakes.</span>'}</div>
-  <div class="tmr"><b id="clock">${tm?fmt(Date.now()-t0):'00:00'}</b><span class="muted" style="flex:1">Reading session</span><button class="btn" data-a="timer">${tm?'Stop & save':'Start'}</button></div>
   <div class="stars">${[1,2,3,4,5].map(i=>`<button data-r="${i}" class="${i<=x.rating?'on':''}" aria-label="${i} stars">★</button>`).join('')}</div>
   <div class="sh">Book details</div>
   <div class="grp" id="det"><label class="li"><span>Title</span><input data-k="t" value="${esc(x.t)}" placeholder="Book title" dir="auto"></label><label class="li"><span>Author</span><input data-k="a" value="${esc(x.a)}" placeholder="Author" dir="auto"></label><label class="li"><span>Total pages</span><input id="tp2" type="number" min="0" inputmode="numeric" value="${x.pages||''}" placeholder="—"></label><label class="li"><span>On page</span><input id="rd2" type="number" min="0" inputmode="numeric" value="${x.read}"></label></div>
@@ -853,7 +852,7 @@ function drawStats(){const bs=books(),done=bs.filter(x=>x.status==='done'),pr=Ob
  const au={};bs.forEach(x=>{if(x.a)au[x.a]=(au[x.a]||0)+1});const top=Object.entries(au).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=top[0]?.[1]||1;
  const kd={};fs.forEach(x=>kd[x.kind]=(kd[x.kind]||0)+1);const kmx=Math.max(...Object.values(kd));
  const yr=new Date().getFullYear(),mo=[...Array(12)].map((_,m)=>done.filter(x=>(x.end||'').startsWith(`${yr}-${String(m+1).padStart(2,'0')}`)).length),mm=Math.max(1,...mo);
- $('#sx').innerHTML=`<div class="big">${[[bs.length,'Books'],[done.length,'Read'],[pr.toLocaleString('en'),'Pages logged'],[hrs.toFixed(1),'Hours read'],[rated.length?(rated.reduce((a,b)=>a+b.rating,0)/rated.length).toFixed(1)+' ★':'—','Average rating'],[fs.length,'Collectibles']].map(([n,l])=>`<div class="card"><b>${n}</b><span class="muted">${l}</span></div>`).join('')}</div>
+ $('#sx').innerHTML=`<div class="big">${[[bs.length,'Books'],[done.length,'Read'],[pr.toLocaleString('en'),'Pages logged'],[garden().fl.length,'Flowers grown'],[rated.length?(rated.reduce((a,b)=>a+b.rating,0)/rated.length).toFixed(1)+' ★':'—','Average rating'],[fs.length,'Collectibles']].map(([n,l])=>`<div class="card"><b>${n}</b><span class="muted">${l}</span></div>`).join('')}</div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
  <div class="card"><h3>Books finished per month — ${yr}</h3><div class="bars" style="height:120px">${mo.map(v=>`<i class="${v?'':'z'}" style="height:${v/mm*100}%" title="${v}"></i>`).join('')}</div><div class="bx"><span>Jan</span><span>Dec</span></div></div>
  <div class="card"><h3>Top authors</h3>${top.map(([a,n])=>`<div class="hb"><span dir="auto">${esc(a)}</span><div class="pb"><i style="width:${n/mx*100}%"></i></div><span>${n}</span></div>`).join('')}</div>
@@ -885,10 +884,11 @@ $('#fq').addEventListener('input',e=>{fqv=e.target.value.trim().toLowerCase();dr
 $('#fgl').addEventListener('click',e=>{const t=e.target.closest('[data-fg]');if(t)openFig(t.dataset.fg,t.querySelector('.fi'))});
 $('#addF').onclick=()=>$('#ffig').click();
 /* ---------- shared ---------- */
-/* ---------- My Flowers: every hour of reading grows a flower ---------- */
+/* ---------- My Flowers: every 40 pages read grows a flower ---------- */
+const PPF=40;
 const FT=[['Tulip',['#f08bb0','#e8789e','#ffb3a7']],['Daisy',['#ffffff','#ffe1ec']],['Rose',['#e2558f','#f4a3c0','#d94c6a']],['Sunflower',['#f6c443','#f2a93b']],['Bluebell',['#8fb3f0','#a9a0f0']],['Lavender',['#b79cf0','#9f86e0']],['Poppy',['#f26b5b','#f59a6b']],['Cosmos',['#f49ac1','#e7a0f0','#ffffff']]];
 const fcol=i=>{const cs=FT[i%FT.length][1];return cs[Math.floor(i/FT.length)%cs.length]};
-function garden(){let H=0;const fl=[];[...new Set([...Object.keys(S.log),...Object.keys(S.mins)])].sort().forEach(d=>{const h=Math.max((S.mins[d]||0)/60,(S.log[d]||0)/40),b=Math.floor(H);H+=h;for(let k=b+1;k<=Math.floor(H);k++)fl.push(d)});return{H,fl}}
+function garden(){let H=0;const fl=[];Object.keys(S.log).sort().forEach(d=>{const h=Math.max(0,+S.log[d]||0)/PPF,b=Math.floor(H);H+=h;for(let k=b+1;k<=Math.floor(H);k++)fl.push(d)});return{H,fl}}
 const STEM=(top=40)=>`<path d="M30 92C31 78 28 ${top+20} 30 ${top}" stroke="#5f9e6e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 74c-9-1-14-8-15-13 8 0 13 5 15 13z" fill="#7cbf8e"/><path d="M30 66c8-2 12-8 13-12-7 0-12 4-13 12z" fill="#8fd09f"/>`;
 function flowerSVG(i){const t=FT[i%FT.length][0],c=fcol(i);let b='';
  const ring=(n,rx,ry,dy,fill,ex='')=>[...Array(n)].map((_,k)=>`<ellipse cx="30" cy="${30-dy}" rx="${rx}" ry="${ry}" fill="${fill}" ${ex} transform="rotate(${k*360/n} 30 30)"/>`).join('');
@@ -904,11 +904,11 @@ function flowerSVG(i){const t=FT[i%FT.length][0],c=fcol(i);let b='';
 function sproutSVG(p,n){if(p<.34)return`<svg viewBox="0 0 60 96" aria-hidden="true"><path d="M30 92v-12" stroke="#5f9e6e" stroke-width="3" stroke-linecap="round"/><path d="M30 82c-6 0-9-4-9-7 5 0 8 3 9 7zM30 81c6-1 8-5 8-8-5 0-8 4-8 8z" fill="#8fd09f"/></svg>`;
  if(p<.67)return`<svg viewBox="0 0 60 96" aria-hidden="true">${STEM(58)}<ellipse cx="30" cy="54" rx="4" ry="6" fill="#7cbf8e"/></svg>`;
  return`<svg viewBox="0 0 60 96" aria-hidden="true">${STEM(44)}<ellipse cx="30" cy="38" rx="6" ry="9" fill="${fcol(n)}"/><path d="M24 42q6 6 12 0" fill="#7cbf8e"/></svg>`}
-function drawGarden(){const{H,fl}=garden(),n=fl.length,p=H-Math.floor(H),left=Math.max(1,Math.ceil((1-p)*60)),nx=FT[n%FT.length][0].toLowerCase();
- $('#gw').innerHTML=`<div class="gcard"><b class="gbig">${n}</b><span class="muted">${n===1?'flower':'flowers'} grown · ${H.toFixed(1)} hours of reading</span>
-  <div class="pb" style="height:8px;margin-top:12px"><i style="width:${p*100}%"></i></div><div class="muted" style="margin-top:6px">${left} more minute${left===1?'':'s'} of reading until your next ${nx} blooms</div></div>
+function drawGarden(){const{H,fl}=garden(),n=fl.length,p=H-Math.floor(H),left=Math.max(1,Math.ceil((1-p)*PPF-1e-9)),nx=FT[n%FT.length][0].toLowerCase();
+ $('#gw').innerHTML=`<div class="gcard"><b class="gbig">${n}</b><span class="muted">${n===1?'flower':'flowers'} grown · ${Math.round(H*PPF).toLocaleString('en')} pages read</span>
+  <div class="pb" style="height:8px;margin-top:12px"><i style="width:${p*100}%"></i></div><div class="muted" style="margin-top:6px">${left} more page${left===1?'':'s'} until your next ${nx} blooms</div></div>
  <div class="gd">${fl.map((d,i)=>`<button class="fl${i===n-1?' new':''}" data-fi="${i}" style="--d:${((i*.37)%3).toFixed(2)}s" aria-label="${FT[i%FT.length][0]}, bloomed ${fd(d)}">${flowerSVG(i)}</button>`).join('')}<div class="fl grow" style="--d:0s" title="Growing">${sproutSVG(p,n)}</div></div>
- <p class="muted foot">${n?'':'Read for an hour to grow your first flower. '}Every hour of reading grows a new flower, each one a different kind. Reading-timer time counts, and on days without the timer, about 40 pages count as an hour.</p>`}
+ <p class="muted foot">${n?'':'Read 40 pages to grow your first flower. '}Every 40 pages you read grow a new flower, each one a different kind. Pages count on the day you log them.</p>`}
 $('#gw').addEventListener('click',e=>{const f=e.target.closest('[data-fi]');if(f){const i=+f.dataset.fi,{fl}=garden();toast(`${FT[i%FT.length][0]} · bloomed ${fd(fl[i])}`)}});
 /* the real house: front splits open to show the inside */
 function openHouse(){close();const own=owned('house'),r=S.bought.find(b=>b.id==='house'),H=STORE.find(s=>s.id==='house'),fur=STORE.filter(s=>s.c==='furn');
@@ -1013,7 +1013,7 @@ const theme=()=>{const d=isDark();if(S.th)document.documentElement.dataset.theme
 $('#thm').addEventListener('click',()=>{const r=document.documentElement;r.classList.add('thx');S.th=isDark()?'light':'dark';save();theme();setTimeout(()=>r.classList.remove('thx'),450)});
 try{mq.addEventListener('change',()=>{if(!S.th)theme()})}catch(_){}theme();
 /* auto-update: when a new version is published, the app reloads itself — no need to close and reopen */
-const VER='1797650978';let upd=0;
+const VER='1797651116';let upd=0;
 const chkUpd=()=>{if(upd||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;let k;try{k=sessionStorage.getItem('upd-try')}catch(_){}if(k===j.v)return;try{sessionStorage.setItem('upd-try',j.v)}catch(_){}upd=1;
  const busy=document.querySelector('.ov.on');const go=()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href)};
  if(!busy)go();else{toast('Updating the app…');setTimeout(go,1500)}}).catch(()=>{})};
