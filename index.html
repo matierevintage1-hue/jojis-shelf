@@ -1012,6 +1012,12 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const isDark=()=>S.th?S.th==
 const theme=()=>{const d=isDark();if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;const t=$('#thm');t.classList.toggle('on',d);t.setAttribute('aria-label',d?'Light mode':'Dark mode');t.setAttribute('aria-pressed',d);requestAnimationFrame(()=>{document.querySelector('meta[name=theme-color]').content=d?getComputedStyle(document.body).backgroundColor:((S.sk||'pink')==='rainbow'?'#f5efff':'#ffe5ef')})};
 $('#thm').addEventListener('click',()=>{const r=document.documentElement;r.classList.add('thx');S.th=isDark()?'light':'dark';save();theme();setTimeout(()=>r.classList.remove('thx'),450)});
 try{mq.addEventListener('change',()=>{if(!S.th)theme()})}catch(_){}theme();
+/* auto-update: when a new version is published, the app reloads itself — no need to close and reopen */
+const VER='1797650949';let upd=0;
+const chkUpd=()=>{if(upd||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;upd=1;
+ const busy=document.querySelector('.ov.on');const go=()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href)};
+ if(!busy)go();else{toast('Updating the app…');setTimeout(go,1500)}}).catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});setInterval(chkUpd,180000);setTimeout(chkUpd,1500);
 drawScene();refresh();
 }
 </script>
